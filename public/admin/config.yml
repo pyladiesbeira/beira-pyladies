@@ -1,54 +1,115 @@
 local_backend: true
 
+# Idioma do painel (interface em portugues)
+locale: pt
+
 backend:
   name: github
   repo: AghastyGD/beira-pyladies
   branch: main
 
+# Fluxo editorial: rascunho -> em revisao -> aprovado -> publicado
+publish_mode: editorial_workflow
+
 media_folder: public/images/uploads
 public_folder: /images/uploads
+
+slug:
+  encoding: ascii
+  cleaning: true
 
 collections:
   - name: blog
     label: Blog
+    label_singular: Post
+    description: Posts do blog. Rascunhos ficam fora do site ate serem publicados.
     folder: src/content/blog
     create: true
     slug: '{{slug}}'
     extension: md
     format: frontmatter
+    preview_styles:
+      - /admin/preview.css
+    sortable_fields: [date, title]
     fields:
-      - { label: Titulo, name: title, widget: string }
-      - { label: Data, name: date, widget: datetime }
-      - { label: Resumo, name: summary, widget: string }
-      - { label: Conteudo, name: body, widget: markdown }
+      - { label: Titulo, name: title, widget: string, hint: 'Curto e descritivo (ate 60 caracteres).' }
+      - {
+          label: Data,
+          name: date,
+          widget: datetime,
+          date_format: 'YYYY-MM-DD',
+          time_format: false,
+          picker_utc: true,
+          hint: 'Aparece como data de publicacao na lista do blog.',
+        }
+      - {
+          label: Resumo,
+          name: summary,
+          widget: text,
+          hint: 'Uma ou duas frases que aparecem no card da lista e no SEO.',
+        }
+      - {
+          label: Rascunho,
+          name: draft,
+          widget: boolean,
+          required: false,
+          default: false,
+          hint: 'Ligado esconde o post do site.',
+        }
+      - { label: Conteudo, name: body, widget: markdown, hint: 'Use o botao de imagem para enviar fotos.' }
 
   - name: events
     label: Eventos
+    label_singular: Evento
+    description: Encontros e workshops da comunidade.
     folder: src/content/events
     create: true
     slug: '{{slug}}'
     extension: md
     format: frontmatter
+    preview_styles:
+      - /admin/preview.css
+    sortable_fields: [date, title]
     fields:
       - { label: Titulo, name: title, widget: string }
-      - { label: Data, name: date, widget: datetime }
-      - { label: Resumo, name: summary, widget: string }
+      - {
+          label: Data,
+          name: date,
+          widget: datetime,
+          date_format: 'YYYY-MM-DD',
+          time_format: false,
+          picker_utc: true,
+        }
+      - { label: Resumo, name: summary, widget: text, hint: 'Descricao curta mostrada nos cards.' }
+      - {
+          label: Rascunho,
+          name: draft,
+          widget: boolean,
+          required: false,
+          default: false,
+          hint: 'Ligado esconde o evento do site.',
+        }
       - { label: Conteudo, name: body, widget: markdown }
 
   - name: pages
     label: Paginas
+    description: Textos das paginas fixas do site.
     files:
       - label: Sobre
         name: about
         file: src/content/pages/about.md
+        preview_styles:
+          - /admin/preview.css
         fields:
           - { label: Titulo, name: title, widget: string }
-          - { label: Resumo, name: summary, widget: string, required: false }
+          - { label: Resumo, name: summary, widget: text, required: false }
           - { label: Conteudo, name: body, widget: markdown }
       - label: Participar
         name: community
         file: src/content/pages/community.md
+        preview_styles:
+          - /admin/preview.css
         fields:
           - { label: Titulo, name: title, widget: string }
-          - { label: Resumo, name: summary, widget: string, required: false }
+          - { label: Resumo, name: summary, widget: text, required: false }
           - { label: Conteudo, name: body, widget: markdown }

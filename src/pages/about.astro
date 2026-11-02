@@ -1,10 +1,14 @@
 ---
+import { getEntry, render } from 'astro:content';
 import PageLayout from '../layouts/PageLayout.astro';
+
+const page = await getEntry('pages', 'about');
+const { Content } = page ? await render(page) : { Content: null };
 ---
 
-<PageLayout title="Sobre">
-  <section class="section">
-    <h1>Sobre</h1>
-    <p>Em breve.</p>
-  </section>
+<PageLayout title={page?.data.title ?? 'Sobre'} description={page?.data.summary}>
+  <article class="section prose">
+    <h1>{page?.data.title ?? 'Sobre'}</h1>
+    {Content ? <Content /> : <p>Em breve.</p>}
+  </article>
 </PageLayout>

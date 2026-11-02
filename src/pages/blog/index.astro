@@ -2,8 +2,9 @@
 import { getCollection } from 'astro:content';
 import PageLayout from '../../layouts/PageLayout.astro';
 import { formatDate } from '../../lib/formatDate';
+import { excludeDrafts } from '../../lib/published';
 
-const posts = (await getCollection('blog')).sort(
+const posts = excludeDrafts(await getCollection('blog')).sort(
   (first, second) => second.data.date.getTime() - first.data.date.getTime(),
 );
 ---

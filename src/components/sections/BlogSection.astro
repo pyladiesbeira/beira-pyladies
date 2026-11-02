@@ -1,5 +1,31 @@
 ---
-import { featuredPost, sidePosts } from '../../constants/home';
+import { getCollection } from 'astro:content';
+import { featuredPost as fallbackFeaturedPost, sidePosts as fallbackSidePosts } from '../../constants/home';
+import { formatDate } from '../../lib/formatDate';
+import { excludeDrafts } from '../../lib/published';
+
+const posts = excludeDrafts(await getCollection('blog'))
+  .sort((first, second) => second.data.date.getTime() - first.data.date.getTime())
+  .slice(0, 4);
+
+const featured = posts[0]
+  ? {
+      category: 'Blog',
+      title: posts[0].data.title,
+      summary: posts[0].data.summary,
+      author: 'PyLadies Beira',
+      meta: `${formatDate(posts[0].data.date)} • Leitura`,
+      image: '/images/home/blog-open-source.jpg',
+      href: `/blog/${posts[0].id.replace(/\.(md|mdx)$/, '')}`,
+    }
+  : fallbackFeaturedPost;
+
+const sidePosts = posts.slice(1).map((post) => ({
+  category: 'Blog',
+  title: post.data.title,
+  author: 'PyLadies Beira',
+  href: `/blog/${post.id.replace(/\.(md|mdx)$/, '')}`,
+}));
 ---
 
 <section
@@ -11,10 +37,10 @@ import { featuredPost, sidePosts } from '../../constants/home';
         <h2 class="font-headline-md text-headline-md mb-8">Últimas do Blog</h2>
 
         <article class="group">
-          <a href={featuredPost.href} class="block">
+          <a href={featured.href} class="block">
             <div class="aspect-[16/9] overflow-hidden rounded-lg mb-6">
               <img
-                src={featuredPost.image}
+                src={featured.image}
                 alt="Membras da PyLadies Beira a programar em conjunto"
                 width="512"
                 height="384"
@@ -24,24 +50,24 @@ import { featuredPost, sidePosts } from '../../constants/home';
             </div>
 
             <span class="text-primary font-label-sm tracking-widest uppercase mb-2 block">
-              {featuredPost.category}
+              {featured.category}
             </span>
 
             <h3
               class="font-display-lg text-headline-md text-on-background mb-4 group-hover:text-primary transition-colors"
             >
-              {featuredPost.title}
+              {featured.title}
             </h3>
 
             <p class="text-on-surface-variant font-body-lg mb-4 line-clamp-2">
-              {featuredPost.summary}
+              {featured.summary}
             </p>
 
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-outline-variant" aria-hidden="true"></div>
               <div>
-                <p class="font-label-md text-on-background">{featuredPost.author}</p>
-                <p class="text-label-sm text-on-surface-variant">{featuredPost.meta}</p>
+                <p class="font-label-md text-on-background">{featured.author}</p>
+                <p class="text-label-sm text-on-surface-variant">{featured.meta}</p>
               </div>
             </div>
           </a>
@@ -52,12 +78,12 @@ import { featuredPost, sidePosts } from '../../constants/home';
         <h2 class="font-headline-md text-headline-md lg:mb-8">Destaques</h2>
 
         {
-          sidePosts.map((post, index) => (
+          (sidePosts.length ? sidePosts : fallbackSidePosts).map((post, index, list) => (
             <a
               href={post.href}
               class:list={[
                 'group block',
-                index < sidePosts.length - 1 && 'border-b border-outline-variant pb-6',
+                index < list.length - 1 && 'border-b border-outline-variant pb-6',
               ]}
             >
               <span class="text-secondary font-label-sm uppercase mb-1 block">

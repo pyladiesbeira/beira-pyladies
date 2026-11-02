@@ -1,0 +1,48 @@
+/* Estilo do preview do editor do CMS: aproxima a pagina real do site. */
+body {
+  margin: 0;
+  padding: 1.5rem;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #1b1b1b;
+  background: #fdfbf7;
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  color: #1b1b1b;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+.meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b6b6b;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #f1eee9;
+}
+
+blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid #b2457d;
+  color: #4a4a4a;
+}

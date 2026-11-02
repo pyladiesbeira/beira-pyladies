@@ -8,6 +8,7 @@ const events = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
+    draft: z.boolean().optional().default(false),
   }),
 });
 
@@ -25,6 +26,7 @@ const blog = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
+    draft: z.boolean().optional().default(false),
   }),
 });
 
