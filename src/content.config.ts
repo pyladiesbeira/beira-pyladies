@@ -47,14 +47,6 @@ const events = defineCollection({
     }),
 });
 
-const organizers = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/organizers' }),
-  schema: z.object({
-    name: z.string(),
-    role: z.string(),
-  }),
-});
-
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
@@ -73,4 +65,4 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { events, organizers, blog, pages };
+export const collections = { events, blog, pages };

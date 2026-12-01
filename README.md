@@ -1,46 +1,57 @@
-# Astro Starter Kit: Basics
+# PyLadies Beira
+
+Site da PyLadies Beira, comunidade para mulheres que programam em Python na cidade da Beira, Moçambique.
+
+Feito com Astro e Tailwind.
+
+## Rodar o projeto
+
+Precisas de Node 26 e pnpm.
 
 ```sh
-pnpm create astro@latest -- --template basics
+pnpm install
+pnpm dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Depois é só abrir http://localhost:4321.
 
-## 🚀 Project Structure
+## Publicar eventos e posts
 
-Inside of your Astro project, you'll see the following folders and files:
+Todo o conteúdo do site (eventos, blog, páginas Sobre e Participar) é gerido em `/admin`. Entra com a tua conta do GitHub e publica por lá. Para isso precisas de ter acesso de escrita ao repositório.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+Cada publicação vira um commit no repositório e o site atualiza sozinho passado um minuto ou dois.
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Se marcares algo como rascunho, não aparece no site.
 
-## 🧞 Commands
+### Eventos
 
-All commands are run from the root of the project, from a terminal:
+Ao criar um evento, preenche o título, a data e a descrição. Hora, local, link de inscrição e imagem de capa são opcionais, mas ajudam a divulgar.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+Enquanto a data não passar, o evento aparece em destaque na página inicial e em "Próximos", com o botão de inscrição. No dia seguinte passa para "Eventos anteriores".
 
-## 👀 Want to learn more?
+Depois de postar um evento, podes voltar a ele e adicionar como correu e as fotos + link do album. Fica tudo no grupo "Depois do evento", no fim do formulário.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+### Editar localmente
+
+Com o `pnpm dev` a correr, abre http://localhost:4321/admin, escolhe "Work with Local Repository" e seleciona a pasta do projeto. As alterações ficam nos teus ficheiros, e depois fazes commit normalmente.
+
+## Onde está cada coisa
+
+- `src/content/`: eventos, posts e textos das páginas Sobre e Participar
+- `src/assets/events/`: fotos dos eventos
+- `src/constants/`: menu, redes sociais e equipa da secção Liderança
+- `public/admin/config.yml`: campos do painel `/admin`
+
+## Contribuir
+
+Abre uma issue ou um pull request. Antes de enviar, confirma que `pnpm build` passa.
+
+Seguimos o [Código de Conduta da PyLadies](https://www.pyladies.com/CodeOfConduct/).
+
+## Contacto
+
+[Instagram](https://www.instagram.com/pyladiesbeira/) · [X](https://x.com/PyLadiesBeira)
+
+## Licença
+
+[MIT](LICENSE)
