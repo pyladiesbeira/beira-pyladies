@@ -1,4 +1,58 @@
-<article class="section">
-  <h3>Evento</h3>
-  <slot />
+---
+import { Image } from 'astro:assets';
+import { eventEndsAt, eventSlug, eventSummary, type EventEntry } from '../../lib/getEvents';
+import { formatDate } from '../../lib/formatDate';
+
+interface Props {
+  event: EventEntry;
+}
+
+const { event } = Astro.props;
+const { title, date, time, location, cover } = event.data;
+const summary = eventSummary(event);
+---
+
+<article
+  data-ends-at={eventEndsAt(event)}
+  class="group bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:shadow-md transition-shadow"
+>
+  <a href={`/events/${eventSlug(event)}`} class="flex flex-col h-full">
+    <div class="aspect-[16/9] overflow-hidden bg-tertiary-container">
+      {
+        cover ? (
+          <Image
+            src={cover}
+            alt=""
+            width={640}
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div class="w-full h-full flex items-center justify-center text-on-tertiary-container">
+            <span class="material-symbols-outlined opacity-60" style="font-size: 3rem" aria-hidden="true">
+              event
+            </span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="p-6 flex flex-col gap-3 flex-grow">
+      <p class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">
+        <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+        {time && <span> · {time}</span>}
+      </p>
+      <h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+        {title}
+      </h3>
+      <p class="text-on-surface-variant font-body-md flex-grow">{summary}</p>
+      {
+        location && (
+          <p class="flex items-center gap-2 text-label-md text-on-surface-variant">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
+            {location}
+          </p>
+        )
+      }
+    </div>
+  </a>
 </article>

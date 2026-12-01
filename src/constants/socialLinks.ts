@@ -1,4 +1,4 @@
 export const socialLinks = [
-  { href: 'https://github.com', label: 'GitHub' },
-  { href: 'https://instagram.com', label: 'Instagram' },
+  { href: 'https://www.instagram.com/pyladiesbeira/', label: 'Instagram' },
+  { href: 'https://x.com/PyLadiesBeira', label: 'X' },
 ];

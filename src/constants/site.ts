@@ -1,5 +1,6 @@
 export const site = {
   name: 'PyLadies Beira',
-  description: 'Comunidade de mulheres na tecnologia em Beira.',
+  description:
+    'Capítulo local da PyLadies na Beira, Moçambique: mulheres que programam, inovam e lideram em Python.',
   url: 'https://example.com',
 };

@@ -6,7 +6,7 @@ const page = await getEntry('pages', 'community');
 const { Content } = page ? await render(page) : { Content: null };
 ---
 
-<PageLayout title="Participar" description={page?.data.summary}>
+<PageLayout title={page?.data.title ?? "Participar"} description={page?.data.summary}>
   <article class="section prose">
     <h1>Participar</h1>
     {Content ? <Content /> : <p>Informacoes da comunidade, formas de participar e contactos.</p>}

@@ -17,7 +17,7 @@ const { Content } = await render(post);
 ---
 
 <PageLayout title={post.data.title} description={post.data.summary}>
-  <article class="section">
+  <article class="section prose">
     <p>{post.data.date.toLocaleDateString('pt-BR')}</p>
     <h1>{post.data.title}</h1>
     <p>{post.data.summary}</p>

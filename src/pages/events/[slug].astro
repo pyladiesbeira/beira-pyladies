@@ -1,26 +1,129 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
 import PageLayout from '../../layouts/PageLayout.astro';
-import { excludeDrafts } from '../../lib/published';
+import EventGallery from '../../components/event/EventGallery.astro';
+import { getEvents, eventEndsAt, eventSlug, eventSummary } from '../../lib/getEvents';
+import { formatDate } from '../../lib/formatDate';
 
 export async function getStaticPaths() {
-  const events = excludeDrafts(await getCollection('events'));
+  const events = await getEvents();
 
   return events.map((event) => ({
-    params: { slug: event.id.replace(/\.(md|mdx)$/, '') },
+    params: { slug: eventSlug(event) },
     props: { event },
   }));
 }
 
 const { event } = Astro.props;
 const { Content } = await render(event);
+const { title, summary, date, time, location, registrationUrl, cover, afterEvent } = event.data;
+const { recap, gallery, albumUrl } = afterEvent;
+const endsAt = eventEndsAt(event);
+const hasRecap = Boolean(recap) || gallery.length > 0 || Boolean(albumUrl);
 ---
 
-<PageLayout title={event.data.title} description={event.data.summary}>
-  <article class="section">
-    <p>{event.data.date.toLocaleDateString('pt-BR')}</p>
-    <h1>{event.data.title}</h1>
-    <p>{event.data.summary}</p>
-    <Content />
+<PageLayout title={title} description={eventSummary(event)}>
+  <article class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16">
+    <a href="/events" class="inline-flex items-center gap-1 text-label-md text-secondary hover:underline mb-8">
+      <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_back</span>
+      Todos os eventos
+    </a>
+
+    <header class="max-w-3xl mb-10">
+      <h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-background mb-4">
+        {title}
+      </h1>
+      {summary && <p class="font-body-lg text-on-surface-variant">{summary}</p>}
+    </header>
+
+    <dl class="flex flex-wrap gap-x-10 gap-y-4 mb-10 text-on-surface">
+      <div class="flex items-center gap-2">
+        <dt><span class="sr-only">Data</span><span class="material-symbols-outlined text-secondary" aria-hidden="true">calendar_today</span></dt>
+        <dd><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></dd>
+      </div>
+      {
+        time && (
+          <div class="flex items-center gap-2">
+            <dt><span class="sr-only">Hora</span><span class="material-symbols-outlined text-secondary" aria-hidden="true">schedule</span></dt>
+            <dd>{time}</dd>
+          </div>
+        )
+      }
+      {
+        location && (
+          <div class="flex items-center gap-2">
+            <dt><span class="sr-only">Local</span><span class="material-symbols-outlined text-secondary" aria-hidden="true">location_on</span></dt>
+            <dd>{location}</dd>
+          </div>
+        )
+      }
+    </dl>
+
+    {
+      registrationUrl && (
+        <a
+          href={registrationUrl}
+          target="_blank"
+          rel="noreferrer"
+          data-ends-at={endsAt}
+          data-upcoming-only
+          hidden={endsAt <= Date.now()}
+          class="inline-flex items-center justify-center bg-primary text-on-primary px-10 py-4 font-label-md hover:opacity-90 transition-all rounded-lg mb-12"
+        >
+          Inscrever-me
+        </a>
+      )
+    }
+
+    {
+      cover && (
+        <div class="aspect-[16/9] overflow-hidden rounded-xl mb-12 bg-surface-container">
+          <Image src={cover} alt="" width={1200} class="w-full h-full object-cover" />
+        </div>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      hasRecap && (
+        <section class="mt-20 pt-12 border-t border-outline-variant" aria-labelledby="como-foi">
+          <h2 id="como-foi" class="font-headline-md text-headline-md mb-6">
+            Como foi
+          </h2>
+
+          {recap && (
+            <div class="prose mb-10">
+              {recap.split(/\n\s*\n/).map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          )}
+
+          {gallery.length > 0 && <EventGallery title={title} photos={gallery} />}
+
+          {albumUrl && (
+            <a
+              href={albumUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-2 mt-8 text-primary font-label-md hover:underline"
+            >
+              Ver álbum completo
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">open_in_new</span>
+            </a>
+          )}
+        </section>
+      )
+    }
   </article>
 </PageLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-upcoming-only]').forEach((el) => {
+    if (Number(el.dataset.endsAt) <= Date.now()) el.hidden = true;
+  });
+</script>

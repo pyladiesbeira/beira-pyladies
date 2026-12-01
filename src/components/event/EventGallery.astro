@@ -1,0 +1,82 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { EventEntry } from '../../lib/getEvents';
+
+interface Props {
+  title: string;
+  photos: EventEntry['data']['afterEvent']['gallery'];
+}
+
+const { title, photos } = Astro.props;
+
+const items = await Promise.all(
+  photos.map(async (photo, index) => ({
+    ...photo,
+    alt: photo.caption ?? `${title}, foto ${index + 1}`,
+    full: (await getImage({ src: photo.image, width: 1600 })).src,
+  })),
+);
+---
+
+<div class="grid grid-cols-2 md:grid-cols-3 gap-3" data-gallery>
+  {
+    items.map((photo) => (
+      <figure class="m-0">
+        <a
+          href={photo.full}
+          data-full={photo.full}
+          data-caption={photo.caption ?? ''}
+          class="block aspect-square overflow-hidden rounded-lg bg-surface-container"
+        >
+          <Image
+            src={photo.image}
+            alt={photo.alt}
+            width={480}
+            height={480}
+            class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+          />
+        </a>
+        {photo.caption && (
+          <figcaption class="mt-2 text-label-md text-on-surface-variant">{photo.caption}</figcaption>
+        )}
+      </figure>
+    ))
+  }
+</div>
+
+<dialog
+  data-lightbox
+  class="m-auto max-w-[95vw] max-h-[95vh] bg-transparent p-0 backdrop:bg-black/85"
+>
+  <form method="dialog" class="flex justify-end">
+    <button class="text-white p-2" aria-label="Fechar">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </form>
+  <img alt="" class="max-w-[95vw] max-h-[80vh] object-contain rounded-lg" />
+  <p class="mt-3 text-center text-white text-sm"></p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const gallery = document.querySelector('[data-gallery]');
+
+  if (dialog && gallery) {
+    const img = dialog.querySelector('img')!;
+    const caption = dialog.querySelector('p')!;
+
+    gallery.addEventListener('click', (event) => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[data-full]');
+      if (!link) return;
+      event.preventDefault();
+      img.src = link.dataset.full!;
+      img.alt = link.querySelector('img')?.alt ?? '';
+      caption.textContent = link.dataset.caption ?? '';
+      dialog.showModal();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>

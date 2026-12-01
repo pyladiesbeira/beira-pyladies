@@ -1,23 +1,21 @@
 {
-  "name": "--forced",
+  "name": "beira-pyladies",
   "type": "module",
+  "packageManager": "pnpm@11.3.0",
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "cms:proxy": "decap-server"
+    "astro": "astro"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
     "astro": "^6.3.3",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.3.0"
-  },
-  "devDependencies": {
-    "decap-server": "^3.7.0"
   }
 }

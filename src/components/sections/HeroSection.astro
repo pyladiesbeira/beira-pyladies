@@ -1,23 +1,26 @@
 ---
-import { nextEvent } from '../../constants/home';
+import { getUpcomingEvents, eventEndsAt, eventSlug } from '../../lib/getEvents';
+import { formatShortDate } from '../../lib/formatDate';
+
+const upcoming = await getUpcomingEvents();
 ---
 
 <section class="grid grid-cols-1 md:grid-cols-12 gap-gutter py-20 items-center">
   <div class="md:col-span-7">
     <span class="text-secondary font-label-md tracking-widest uppercase mb-4 block">
-      Comunidade Python
+      PyLadies Beira
     </span>
 
     <h1
       class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-background mb-6 leading-tight text-balance"
     >
-      Empoderando mulheres em tecnologia através do Python.
+      Mulheres que programam, inovam e lideram em Python.
     </h1>
 
     <p class="font-body-lg text-on-surface-variant mb-10 max-w-xl">
-      Somos um grupo internacional focado em ajudar mais mulheres a se tornarem participantes
-      ativas e líderes na comunidade de código aberto Python. Na Beira, cultivamos conhecimento,
-      rede de contatos e inovação tecnológica.
+      Somos o capítulo local da comunidade global PyLadies na cidade da Beira, Moçambique.
+      Incentivamos e apoiamos mulheres a entrarem, aprenderem e se desenvolverem no universo da
+      programação em Python e do código aberto.
     </p>
 
     <div class="flex flex-wrap gap-4">
@@ -25,13 +28,13 @@ import { nextEvent } from '../../constants/home';
         href="/events"
         class="inline-flex items-center justify-center bg-primary text-on-primary px-10 py-4 font-label-md hover:opacity-90 transition-all rounded-lg"
       >
-        Ver Workshops
+        Participe do próximo workshop
       </a>
       <a
-        href="/about"
+        href="/community"
         class="inline-flex items-center justify-center border border-outline text-on-surface px-10 py-4 font-label-md hover:bg-surface-container transition-all rounded-lg"
       >
-        Nossa História
+        Junte-se à comunidade
       </a>
     </div>
   </div>
@@ -52,14 +55,49 @@ import { nextEvent } from '../../constants/home';
     </div>
 
     <div
+      data-next-event
       class="relative mt-6 md:absolute md:-bottom-6 md:-left-6 bg-tertiary-container p-8 rounded-xl shadow-xl max-w-[280px]"
     >
       <h2 class="font-headline-sm text-on-tertiary-container mb-2">Próximo Evento</h2>
-      <p class="text-on-tertiary-container opacity-90 font-label-md mb-4">{nextEvent.title}</p>
-      <div class="flex items-center gap-2 text-on-tertiary-container font-bold">
-        <span class="material-symbols-outlined text-sm" aria-hidden="true">calendar_today</span>
-        <span class="text-sm">{nextEvent.date}</span>
-      </div>
+
+      {upcoming.map((event, index) => (
+        <a
+          href={`/events/${eventSlug(event)}`}
+          data-ends-at={eventEndsAt(event)}
+          hidden={index > 0}
+          class="block group"
+        >
+          <p class="text-on-tertiary-container opacity-90 font-label-md mb-4 group-hover:underline">
+            {event.data.title}
+          </p>
+          <span class="flex items-center gap-2 text-on-tertiary-container font-bold">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">calendar_today</span>
+            <time class="text-sm" datetime={event.data.date.toISOString().slice(0, 10)}>
+              {formatShortDate(event.data.date)}
+            </time>
+          </span>
+        </a>
+      ))}
+
+      <a data-no-event href="/events" hidden={upcoming.length > 0} class="block group">
+        <p class="text-on-tertiary-container opacity-90 font-label-md mb-4">
+          Novos encontros em breve.
+        </p>
+        <span class="text-sm font-bold text-on-tertiary-container group-hover:underline">
+          Ver eventos anteriores →
+        </span>
+      </a>
     </div>
   </div>
 </section>
+
+<script>
+  const card = document.querySelector('[data-next-event]');
+  if (card) {
+    const now = Date.now();
+    const events = [...card.querySelectorAll<HTMLElement>('[data-ends-at]')];
+    const next = events.find((el) => Number(el.dataset.endsAt) > now);
+    events.forEach((el) => (el.hidden = el !== next));
+    card.querySelector<HTMLElement>('[data-no-event]')!.hidden = Boolean(next);
+  }
+</script>

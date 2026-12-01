@@ -1,26 +1,62 @@
 ---
-import { getCollection } from 'astro:content';
 import PageLayout from '../../layouts/PageLayout.astro';
-import { formatDate } from '../../lib/formatDate';
-import { excludeDrafts } from '../../lib/published';
+import EventCard from '../../components/event/EventCard.astro';
+import { getEvents, eventEndsAt } from '../../lib/getEvents';
 
-const events = excludeDrafts(await getCollection('events')).sort(
-  (first, second) => first.data.date.getTime() - second.data.date.getTime(),
-);
+const now = Date.now();
+const events = await getEvents();
+const upcoming = events.filter((event) => eventEndsAt(event) > now);
+const past = events.filter((event) => eventEndsAt(event) <= now).reverse();
 ---
 
-<PageLayout title="Eventos">
-  <section class="section">
-    <h1>Eventos</h1>
-  </section>
+<PageLayout
+  title="Eventos"
+  description="Workshops, encontros e eventos da PyLadies Beira."
+>
+  <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16">
+    <header class="mb-16 max-w-2xl">
+      <h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-background mb-4">
+        Eventos
+      </h1>
+      <p class="font-body-lg text-on-surface-variant">
+        Workshops gratuitos, encontros e parcerias. Não é preciso experiência prévia.
+      </p>
+    </header>
 
-  <section class="section card-grid">
-    {events.map((event) => (
-      <article class="content-card">
-        <p class="meta">{formatDate(event.data.date)}</p>
-        <h2><a href={`/events/${event.id.replace(/\.(md|mdx)$/, '')}`}>{event.data.title}</a></h2>
-        <p>{event.data.summary}</p>
-      </article>
-    ))}
-  </section>
+    <section class="mb-20" aria-labelledby="proximos">
+      <h2 id="proximos" class="font-headline-md text-headline-md mb-8">Próximos</h2>
+      <div data-upcoming class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+        {upcoming.map((event) => <EventCard event={event} />)}
+      </div>
+      <p data-upcoming-empty hidden={upcoming.length > 0} class="text-on-surface-variant">
+        Novos encontros em breve. Acompanhe no
+        <a href="https://www.instagram.com/pyladiesbeira/" class="text-primary underline">Instagram</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="anteriores" data-past-section hidden={past.length === 0}>
+      <h2 id="anteriores" class="font-headline-md text-headline-md mb-8">Eventos anteriores</h2>
+      <div data-past class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+        {past.map((event) => <EventCard event={event} />)}
+      </div>
+    </section>
+  </div>
 </PageLayout>
+
+<script>
+  const upcoming = document.querySelector('[data-upcoming]');
+  const past = document.querySelector('[data-past]');
+  const now = Date.now();
+
+  if (upcoming && past) {
+    const ended = [...upcoming.querySelectorAll<HTMLElement>('[data-ends-at]')].filter(
+      (card) => Number(card.dataset.endsAt) <= now,
+    );
+    ended.reverse().forEach((card) => past.prepend(card));
+
+    document.querySelector<HTMLElement>('[data-upcoming-empty]')!.hidden =
+      upcoming.children.length > 0;
+    document.querySelector<HTMLElement>('[data-past-section]')!.hidden =
+      past.children.length === 0;
+  }
+</script>

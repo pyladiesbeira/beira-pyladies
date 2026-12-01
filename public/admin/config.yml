@@ -1,14 +1,8 @@
-local_backend: true
-
-# Idioma do painel (interface em portugues)
-locale: pt
-
 backend:
   name: github
   repo: AghastyGD/beira-pyladies
   branch: main
 
-# Fluxo editorial: rascunho -> em revisao -> aprovado -> publicado
 publish_mode: editorial_workflow
 
 media_folder: public/images/uploads
@@ -67,6 +61,8 @@ collections:
     slug: '{{slug}}'
     extension: md
     format: frontmatter
+    media_folder: ../../assets/events
+    public_folder: ../../assets/events
     preview_styles:
       - /admin/preview.css
     sortable_fields: [date, title]
@@ -80,7 +76,31 @@ collections:
           time_format: false,
           picker_utc: true,
         }
-      - { label: Resumo, name: summary, widget: text, hint: 'Descricao curta mostrada nos cards.' }
+      - { label: Hora, name: time, widget: string, required: false, hint: 'Ex.: 09h00 - 12h00' }
+      - {
+          label: Local,
+          name: location,
+          widget: string,
+          required: false,
+          hint: 'Ex.: Oficina do Futuro, Av. Martires da Revolucao',
+        }
+      - {
+          label: Link de inscricao,
+          name: registrationUrl,
+          pattern: ['^https?://.+', 'O link deve comecar com https://'],
+          widget: string,
+          required: false,
+          hint: 'Google Forms, Meetup, etc. O botao some depois da data do evento.',
+        }
+      - {
+          label: Resumo,
+          name: summary,
+          widget: text,
+          required: false,
+          hint: 'Frase curta para os cards. Se ficar vazio, usamos o inicio da descricao.',
+        }
+      - { label: Imagem de capa, name: cover, widget: image, required: false }
+      - { label: Descricao, name: body, widget: markdown, hint: 'O que vai acontecer, o que levar, para quem e.' }
       - {
           label: Rascunho,
           name: draft,
@@ -89,7 +109,29 @@ collections:
           default: false,
           hint: 'Ligado esconde o evento do site.',
         }
-      - { label: Conteudo, name: body, widget: markdown }
+      - label: Depois do evento
+        name: afterEvent
+        widget: object
+        required: false
+        collapsed: true
+        hint: 'Preencher so depois do evento. Aparece na pagina como "Como foi".'
+        fields:
+          - { label: Como foi, name: recap, widget: text, required: false }
+          - label: Fotos
+            name: gallery
+            widget: image
+            required: false
+            choose_url: false
+            multiple: true
+            hint: 'Pode escolher varias fotos de uma vez. Entre 10 e 20 fotos; o album completo vai no campo abaixo.'
+          - {
+              label: Link do album completo,
+              name: albumUrl,
+              pattern: ['^https?://.+', 'O link deve comecar com https://'],
+              widget: string,
+              required: false,
+              hint: 'Google Fotos, Instagram, Drive...',
+            }
 
   - name: pages
     label: Paginas

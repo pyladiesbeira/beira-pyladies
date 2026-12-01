@@ -1,24 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
-import { featuredPost as fallbackFeaturedPost, sidePosts as fallbackSidePosts } from '../../constants/home';
 import { formatDate } from '../../lib/formatDate';
 import { excludeDrafts } from '../../lib/published';
+
+const showNewsletter = false;
 
 const posts = excludeDrafts(await getCollection('blog'))
   .sort((first, second) => second.data.date.getTime() - first.data.date.getTime())
   .slice(0, 4);
 
-const featured = posts[0]
-  ? {
-      category: 'Blog',
-      title: posts[0].data.title,
-      summary: posts[0].data.summary,
-      author: 'PyLadies Beira',
-      meta: `${formatDate(posts[0].data.date)} • Leitura`,
-      image: '/images/home/blog-open-source.jpg',
-      href: `/blog/${posts[0].id.replace(/\.(md|mdx)$/, '')}`,
-    }
-  : fallbackFeaturedPost;
+const featured = posts[0] && {
+  category: 'Blog',
+  title: posts[0].data.title,
+  summary: posts[0].data.summary,
+  author: 'PyLadies Beira',
+  meta: `${formatDate(posts[0].data.date)} • Leitura`,
+  image: '/images/home/blog-open-source.jpg',
+  href: `/blog/${posts[0].id.replace(/\.(md|mdx)$/, '')}`,
+};
 
 const sidePosts = posts.slice(1).map((post) => ({
   category: 'Blog',
@@ -28,12 +27,13 @@ const sidePosts = posts.slice(1).map((post) => ({
 }));
 ---
 
+{featured && (
 <section
   class="py-20 bg-surface-container-low -mx-margin-mobile md:-mx-margin-desktop px-margin-mobile md:px-margin-desktop"
 >
   <div class="max-w-container-max mx-auto">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-      <div class="lg:col-span-8">
+      <div class={sidePosts.length ? 'lg:col-span-8' : 'lg:col-span-12'}>
         <h2 class="font-headline-md text-headline-md mb-8">Últimas do Blog</h2>
 
         <article class="group">
@@ -74,11 +74,12 @@ const sidePosts = posts.slice(1).map((post) => ({
         </article>
       </div>
 
+      {sidePosts.length > 0 && (
       <div class="lg:col-span-4 flex flex-col gap-8">
         <h2 class="font-headline-md text-headline-md lg:mb-8">Destaques</h2>
 
         {
-          (sidePosts.length ? sidePosts : fallbackSidePosts).map((post, index, list) => (
+          sidePosts.map((post, index, list) => (
             <a
               href={post.href}
               class:list={[
@@ -99,6 +100,7 @@ const sidePosts = posts.slice(1).map((post) => ({
           ))
         }
 
+        {showNewsletter && (
         <div class="mt-4 p-6 bg-primary-container text-on-primary-container rounded-lg">
           <h3 class="font-headline-sm mb-2">Newsletter</h3>
           <p class="font-body-md mb-4">
@@ -131,10 +133,13 @@ const sidePosts = posts.slice(1).map((post) => ({
             </p>
           </form>
         </div>
+        )}
       </div>
+      )}
     </div>
   </div>
 </section>
+)}
 
 <script>
   const newsletter = document.querySelector<HTMLFormElement>('[data-newsletter]');

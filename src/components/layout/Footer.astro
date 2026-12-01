@@ -2,15 +2,17 @@
 import { socialLinks } from '../../constants/socialLinks';
 
 const footerLinks = [
-  { href: '/#tech-talks', label: 'Tech Talks' },
-  { href: '/#code-sprints', label: 'Code Sprints' },
+  { href: '/about', label: 'Sobre' },
   { href: '/events', label: 'Eventos' },
   { href: '/blog', label: 'Blog' },
+  { href: '/community', label: 'Participar' },
+  { href: 'https://www.pyladies.com/CodeOfConduct/', label: 'Código de Conduta' },
 ];
 
 const iconByLabel: Record<string, string> = {
   GitHub: 'code',
   Instagram: 'photo_camera',
+  X: 'alternate_email',
 };
 ---
 
@@ -23,7 +25,7 @@ const iconByLabel: Record<string, string> = {
         PyLadies Beira
       </h2>
       <p class="text-on-surface-variant font-body-md max-w-xs">
-        Conectadas para elevar o potencial tecnológico feminino em Moçambique.
+        Capítulo local da PyLadies Global na Beira, Moçambique. Comunidade sem fins lucrativos.
       </p>
     </div>
 
